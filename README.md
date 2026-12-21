@@ -15,6 +15,19 @@ A free-first workspace for creating short AI videos with the official, open-sour
 
 No manual Node.js, Python or FFmpeg download is needed. An internet connection is required for first-time setup. The Mac launcher uses official Homebrew and Apple tools; Homebrew installation may require administrator approval.
 
+## Where your generated videos are saved
+
+When you start Agnes using **Start-on-Mac.command** or `bash scripts/start.sh`, this project stores Agnes data inside the extracted project folder:
+
+- **Generated files:** `Generated-Videos/.agnes-home/workspace/`
+- Each video task has its own folder.
+- The final rendered video is named **`final_video.mp4`** inside that task folder.
+- You can also use the **Download** button in the Agnes web interface to save the MP4 through your browser.
+
+In Finder, open the extracted `kalyan-ai-video-generator` folder → `Generated-Videos` → `.agnes-home` → `workspace`. Press **Command + Shift + .** in Finder if hidden folders are not visible.
+
+Keep the extracted project folder in a location with enough free disk space. Do not delete `Generated-Videos` if you want to keep your generated videos and task history.
+
 ## Other ways to use it
 
 ### Option 1 — Online creator (no local setup)
@@ -24,6 +37,7 @@ Open the official Agnes web creator: https://video.lichuanyang.top/en/studio
 - No local installation or GPU required.
 - Create a free Agnes AI API key at https://platform.agnes-ai.com if the creator asks for one.
 - Keep the key private; never add it to GitHub or share it in screenshots.
+- Online Studio downloads are handled by your browser; check your Mac **Downloads** folder.
 
 ### Option 2 — Manual local start
 
