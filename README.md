@@ -1,79 +1,52 @@
 # Kalyan AI Video Generator
 
-A free-first workspace for creating short AI videos with the official, open-source **Agnes Video Generator** engine.
+Cloud-first AI video generation for Kalyan's stories and SameBrain promotional videos. **No Mac software installation is required.** Video generation runs on a GitHub-hosted Linux runner using the open-source Agnes Video Generator.
 
-## Mac — easiest setup
+## Generate a video from GitHub
 
-1. Download this repository as a ZIP from GitHub and extract it.
-2. Open the extracted folder.
-3. Double-click **Start-on-Mac.command**.
-4. If macOS blocks it, right-click the file, choose **Open**, then confirm.
-5. On the first run, the launcher checks Apple Command Line Tools and installs Homebrew, Node.js and Python if missing. macOS may ask for your Mac login password.
-6. The Agnes launcher downloads its required packages automatically. Keep the Terminal window open.
-7. Open http://localhost:8765 when the server is ready.
-8. Add your free Agnes API key inside Agnes settings.
+### One-time setup: add your Agnes API key
 
-No manual Node.js, Python or FFmpeg download is needed. An internet connection is required for first-time setup. The Mac launcher uses official Homebrew and Apple tools; Homebrew installation may require administrator approval.
+1. Create or sign in to your free Agnes account: https://platform.agnes-ai.com
+2. Create an API key.
+3. Open this repository on GitHub.
+4. Go to **Settings → Secrets and variables → Actions**.
+5. Select **New repository secret**.
+6. Name it exactly `AGNES_API_KEY` and paste your key as the value.
+7. Save the secret. Never put the key in a file, prompt, commit, or screenshot.
 
-## Where your generated videos are saved
+### Run video generation
 
-When you start Agnes using **Start-on-Mac.command** or `bash scripts/start.sh`, this project stores Agnes data inside the extracted project folder:
+1. Open the **Actions** tab: https://github.com/kalyan79959/kalyan-ai-video-generator/actions
+2. Select **Generate AI Video**.
+3. Click **Run workflow**.
+4. Enter your video prompt and choose 5, 8, 10, or 12 seconds.
+5. Click **Run workflow** and wait for the run to finish.
+6. Open the completed run. Under **Artifacts**, download **kalyan-ai-video**.
+7. Extract the ZIP. Your video is `final_video.mp4`.
 
-- **Generated files:** `Generated-Videos/.agnes-home/workspace/`
-- Each video task has its own folder.
-- The final rendered video is named **`final_video.mp4`** inside that task folder.
-- You can also use the **Download** button in the Agnes web interface to save the MP4 through your browser.
+You can run this from a browser on your Mac or phone. Nothing needs to be installed on your Mac.
 
-In Finder, open the extracted `kalyan-ai-video-generator` folder → `Generated-Videos` → `.agnes-home` → `workspace`. Press **Command + Shift + .** in Finder if hidden folders are not visible.
+## Cost and availability
 
-Keep the extracted project folder in a location with enough free disk space. Do not delete `Generated-Videos` if you want to keep your generated videos and task history.
+- This repository's workflow is configured for GitHub-hosted Ubuntu runners.
+- Standard GitHub-hosted runners are free for public repositories, according to GitHub's Actions documentation.
+- Actual video generation is provided by Agnes. It requires an Agnes API key and depends on its model availability, free access conditions, and shared queue. Free generation is not guaranteed to be unlimited or instant.
+- GitHub Actions artifacts are temporary downloads (this workflow retains each video artifact for 30 days). Download the video before it expires.
+- Do not select optional paid models or providers if you want to avoid charges.
 
-## Other ways to use it
+## Prompt packs
 
-### Option 1 — Online creator (no local setup)
+- `prompts/kalyan-dark-files.md` — Kalyan horror-series scene prompts.
+- `prompts/samebrain-promo.md` — SameBrain promotional video prompts.
 
-Open the official Agnes web creator: https://video.lichuanyang.top/en/studio
-
-- No local installation or GPU required.
-- Create a free Agnes AI API key at https://platform.agnes-ai.com if the creator asks for one.
-- Keep the key private; never add it to GitHub or share it in screenshots.
-- Online Studio downloads are handled by your browser; check your Mac **Downloads** folder.
-
-### Option 2 — Manual local start
-
-Requirements: Node.js 18+, Python 3.10+ and an internet connection.
-
-Run `npm start` or `bash scripts/start.sh` from the repository folder, then open http://localhost:8765.
-
-The launcher runs the official `free-short-video` npm package. It does not copy or modify the upstream engine source, so upstream fixes and releases remain independent.
-
-## Project prompt packs
-
-- `prompts/kalyan-dark-files.md` — Kalyan horror-series scene prompts
-- `prompts/samebrain-promo.md` — SameBrain promotional video prompts
-
-Use the supplied reference photo for Kalyan when the video workflow supports image references. Keep his identity consistent; do not rename him Arjun.
+Use the supplied reference photo for Kalyan when a workflow supporting image references is added. Keep his identity consistent; do not rename him Arjun.
 
 ## Upstream engine
 
 - Source: https://github.com/lcy362/agnes-video-generator
-- Official online creator: https://video.lichuanyang.top/en/studio
-- Free API key: https://platform.agnes-ai.com
-- License: MIT (as stated by upstream)
+- API and task documentation: https://github.com/lcy362/agnes-video-generator/blob/master/docs/public/api.md
+- Agnes API key: https://platform.agnes-ai.com
 
-The upstream project documents text-to-video, image-to-video, multi-shot stories, narration and subtitles. Model limits and availability can change; check the upstream README.
+## Project separation
 
-## Free usage notes
-
-- The app itself is open source and free.
-- Video generation requires an Agnes AI API key and depends on the provider's current free-model availability and queue capacity.
-- Free shared queues may be busy; generation is not guaranteed to be instant.
-- Do not choose optional paid third-party providers if you want to stay on the free workflow.
-
-## Safety and secrets
-
-Never commit real API keys, tokens, passwords, or personal credentials. Configure the key in the local Agnes UI or pass it as a local environment variable. The repository's `.gitignore` excludes `.env` files.
-
-## Repository separation
-
-This project is independent. It does not modify SameBrain User App, SameBrain Admin App, Firebase, Play Store, or their repositories.
+This repository is independent. It does not modify SameBrain User App, SameBrain Admin App, Firebase, Play Store, or their repositories.
