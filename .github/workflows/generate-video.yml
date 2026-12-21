@@ -30,6 +30,23 @@ jobs:
             exit 1
           fi
 
+      - name: Validate full-story input
+        env:
+          STORY_TEXT: ${{ inputs.story_text }}
+          VISUAL_STYLE: ${{ inputs.visual_style }}
+        run: |
+          set -euo pipefail
+          story_chars="$(printf '%s' "$STORY_TEXT" | wc -m | tr -d ' ')"
+          if [ "$story_chars" -lt 400 ]; then
+            echo "::error::Story input is only $story_chars characters. Paste the complete story in the Story text field; do not paste the visual-style prompt there."
+            exit 1
+          fi
+          if [ "$STORY_TEXT" = "$VISUAL_STYLE" ]; then
+            echo "::error::Story text and visual style are identical. Put the narrative in Story text and keep visual instructions in Visual style."
+            exit 1
+          fi
+          echo "Story input validation passed ($story_chars characters)."
+
       - name: Start Agnes video engine in cloud
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
