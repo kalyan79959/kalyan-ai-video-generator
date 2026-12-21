@@ -2,9 +2,22 @@
 
 A free-first workspace for creating short AI videos with the official, open-source **Agnes Video Generator** engine.
 
-## Start creating
+## Mac — easiest setup
 
-### Option 1 — No installation (fastest)
+1. Download this repository as a ZIP from GitHub and extract it.
+2. Open the extracted folder.
+3. Double-click **Start-on-Mac.command**.
+4. If macOS blocks it, right-click the file, choose **Open**, then confirm.
+5. On the first run, the launcher checks Apple Command Line Tools and installs Homebrew, Node.js and Python if missing. macOS may ask for your Mac login password.
+6. The Agnes launcher downloads its required packages automatically. Keep the Terminal window open.
+7. Open http://localhost:8765 when the server is ready.
+8. Add your free Agnes API key inside Agnes settings.
+
+No manual Node.js, Python or FFmpeg download is needed. An internet connection is required for first-time setup. The Mac launcher uses official Homebrew and Apple tools; Homebrew installation may require administrator approval.
+
+## Other ways to use it
+
+### Option 1 — Online creator (no local setup)
 
 Open the official Agnes web creator: https://video.lichuanyang.top/en/studio
 
@@ -12,18 +25,11 @@ Open the official Agnes web creator: https://video.lichuanyang.top/en/studio
 - Create a free Agnes AI API key at https://platform.agnes-ai.com if the creator asks for one.
 - Keep the key private; never add it to GitHub or share it in screenshots.
 
-### Option 2 — Run the engine from this repository
+### Option 2 — Manual local start
 
-Requirements:
-- Node.js 18+
-- Python 3.10+
-- Internet connection for the first-time package/dependency setup
+Requirements: Node.js 18+, Python 3.10+ and an internet connection.
 
-1. Download or clone this repository.
-2. Open a terminal in the repository folder.
-3. Run `npm start` (or `bash scripts/start.sh`).
-4. Open the local address shown by Agnes, normally http://localhost:8765.
-5. Add your free Agnes AI API key in the Agnes Web UI's API key/settings panel.
+Run `npm start` or `bash scripts/start.sh` from the repository folder, then open http://localhost:8765.
 
 The launcher runs the official `free-short-video` npm package. It does not copy or modify the upstream engine source, so upstream fixes and releases remain independent.
 
