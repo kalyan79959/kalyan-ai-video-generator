@@ -1,0 +1,13 @@
+{
+  "name": "kalyan-ai-video-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prompt workspace and launcher for the official Agnes Video Generator engine",
+  "scripts": {
+    "start": "npx --yes free-short-video --no-open",
+    "start:online": "node -e \"console.log('Open https://video.lichuanyang.top/en/studio')\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
