@@ -1,0 +1,108 @@
+name: Generate AI Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Describe the video you want to generate"
+        required: true
+        type: string
+      duration:
+        description: "Video duration in seconds"
+        required: true
+        type: choice
+        options:
+          - "5"
+          - "8"
+          - "10"
+          - "12"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check required secret
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: |
+          if [ -z "$AGNES_API_KEY" ]; then
+            echo "::error::Add AGNES_API_KEY in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Start Agnes video engine in cloud
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: |
+          docker pull ghcr.io/lcy362/free-short-video:latest
+          docker run -d --name agnes -p 8765:8765 -e AGNES_API_KEY="$AGNES_API_KEY" ghcr.io/lcy362/free-short-video:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8765/api/models >/dev/null; then
+              echo "Agnes engine is ready."
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs agnes
+          echo "::error::Agnes engine did not start."
+          exit 1
+
+      - name: Generate video
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          PROMPT: ${{ inputs.prompt }}
+          DURATION: ${{ inputs.duration }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST http://127.0.0.1:8765/api/config -F "api_key=$AGNES_API_KEY" >/dev/null
+          response="$(curl -fsS -X POST http://127.0.0.1:8765/api/tasks/simple \
+            -F "prompt=$PROMPT" \
+            -F "mode=t2v" \
+            -F "duration=$DURATION" \
+            -F "video_width=1280" \
+            -F "video_height=720" \
+            -F "video_size=720P")"
+          echo "$response" | jq .
+          task_id="$(echo "$response" | jq -r '.task_id // .id // empty')"
+          if [ -z "$task_id" ]; then
+            echo "::error::Could not read task ID from Agnes response."
+            exit 1
+          fi
+
+          mkdir -p output
+          echo "Task ID: $task_id"
+          for i in $(seq 1 150); do
+            status_json="$(curl -fsS "http://127.0.0.1:8765/api/tasks/$task_id")"
+            status="$(echo "$status_json" | jq -r '.status // empty')"
+            echo "Generation status: $status"
+            if [ "$status" = "completed" ]; then
+              curl -fL "http://127.0.0.1:8765/api/video/$task_id" -o output/final_video.mp4
+              test -s output/final_video.mp4
+              exit 0
+            fi
+            if [ "$status" = "failed" ] || [ "$status" = "error" ]; then
+              echo "$status_json" | jq .
+              echo "::error::Video generation failed."
+              exit 1
+            fi
+            sleep 12
+          done
+          echo "::error::Timed out waiting for video generation."
+          exit 1
+
+      - name: Save video as downloadable GitHub artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalyan-ai-video
+          path: output/final_video.mp4
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Stop cloud engine
+        if: always()
+        run: docker rm -f agnes || true
