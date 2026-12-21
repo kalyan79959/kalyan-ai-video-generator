@@ -1,21 +1,17 @@
-name: Generate AI Video
+name: Generate Full Story Video
 
 on:
   workflow_dispatch:
     inputs:
-      prompt:
-        description: "Describe the video you want to generate"
+      story_text:
+        description: "Paste the complete story (up to 50,000 characters). The engine splits it into scenes."
         required: true
         type: string
-      duration:
-        description: "Video duration in seconds"
+      visual_style:
+        description: "Visual style for every scene"
         required: true
-        type: choice
-        options:
-          - "5"
-          - "8"
-          - "10"
-          - "12"
+        default: "Cinematic realistic Indian supernatural horror, midnight atmosphere, deserted Indian roads, practical lighting, deep shadows, natural human movement, consistent characters and costumes, suspenseful camera language, vertical 9:16."
+        type: string
 
 permissions:
   contents: read
@@ -23,7 +19,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     steps:
       - name: Check required secret
         env:
@@ -38,9 +34,10 @@ jobs:
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: |
+          set -euo pipefail
           docker pull ghcr.io/lcy362/free-short-video:latest
           docker run -d --name agnes -p 8765:8765 -e AGNES_API_KEY="$AGNES_API_KEY" ghcr.io/lcy362/free-short-video:latest
-          for i in $(seq 1 60); do
+          for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:8765/api/models >/dev/null; then
               echo "Agnes engine is ready."
               exit 0
@@ -48,58 +45,77 @@ jobs:
             sleep 5
           done
           docker logs agnes
-          echo "::error::Agnes engine did not start."
+          echo "::error::Agnes engine did not start within 7.5 minutes."
           exit 1
 
-      - name: Generate video
+      - name: Create full manuscript video task
+        id: create
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
-          PROMPT: ${{ inputs.prompt }}
-          DURATION: ${{ inputs.duration }}
+          STORY_TEXT: ${{ inputs.story_text }}
+          VISUAL_STYLE: ${{ inputs.visual_style }}
         run: |
           set -euo pipefail
-          curl -fsS -X POST http://127.0.0.1:8765/api/config -F "api_key=$AGNES_API_KEY" >/dev/null
-          response="$(curl -fsS -X POST http://127.0.0.1:8765/api/tasks/simple \
-            -F "prompt=$PROMPT" \
-            -F "mode=t2v" \
-            -F "duration=$DURATION" \
-            -F "video_width=1280" \
-            -F "video_height=720" \
-            -F "video_size=720P")"
+          curl -fsS -X POST http://127.0.0.1:8765/api/config \
+            --form-string "api_key=$AGNES_API_KEY" >/dev/null
+
+          response="$(curl -fsS -X POST http://127.0.0.1:8765/api/tasks/manuscript \
+            --form-string "manuscript_text=$STORY_TEXT" \
+            --form-string "creative_name=Kalyan Full Story" \
+            --form-string "style=$VISUAL_STYLE" \
+            --form-string "video_width=720" \
+            --form-string "video_height=1280" \
+            --form-string "video_duration=10" \
+            --form-string "audio_enabled=false" \
+            --form-string "subtitle_enabled=true" \
+            --form-string "execution_mode=auto" \
+            --form-string "audio_source=project" \
+            --form-string "subtitle_source=narration")"
+
           echo "$response" | jq .
-          task_id="$(echo "$response" | jq -r '.task_id // .id // empty')"
+          task_id="$(echo "$response" | jq -r '.task_id // empty')"
           if [ -z "$task_id" ]; then
-            echo "::error::Could not read task ID from Agnes response."
+            echo "::error::Agnes did not return a manuscript task ID."
             exit 1
           fi
+          echo "task_id=$task_id" >> "$GITHUB_OUTPUT"
+          echo "Created full-story manuscript task: $task_id"
 
+      - name: Wait for all scenes and final video
+        env:
+          TASK_ID: ${{ steps.create.outputs.task_id }}
+        run: |
+          set -euo pipefail
           mkdir -p output
-          echo "Task ID: $task_id"
-          for i in $(seq 1 150); do
-            status_json="$(curl -fsS "http://127.0.0.1:8765/api/tasks/$task_id")"
+          for i in $(seq 1 1800); do
+            status_json="$(curl -fsS "http://127.0.0.1:8765/api/tasks/$TASK_ID")"
             status="$(echo "$status_json" | jq -r '.status // empty')"
-            echo "Generation status: $status"
+            step="$(echo "$status_json" | jq -r '.current_step // empty')"
+            progress="$(echo "$status_json" | jq -r '.current_progress // 0')"
+            message="$(echo "$status_json" | jq -r '.current_message // empty')"
+            echo "Task status=$status step=$step progress=$progress message=$message"
+
             if [ "$status" = "completed" ]; then
-              curl -fL "http://127.0.0.1:8765/api/video/$task_id" -o output/final_video.mp4
-              test -s output/final_video.mp4
+              curl -fL "http://127.0.0.1:8765/api/video/$TASK_ID" -o output/final_story_video.mp4
+              test -s output/final_story_video.mp4
               exit 0
             fi
             if [ "$status" = "failed" ] || [ "$status" = "error" ]; then
-              echo "$status_json" | jq .
-              echo "::error::Video generation failed."
+              echo "$status_json" | jq '{status,current_step,current_message,error_traceback,upstream_errors}'
+              echo "::error::Full-story generation failed. See task diagnostics above."
               exit 1
             fi
             sleep 12
           done
-          echo "::error::Timed out waiting for video generation."
+          echo "::error::Timed out after 6 hours waiting for the full-story video."
           exit 1
 
-      - name: Save video as downloadable GitHub artifact
+      - name: Save full story MP4 as GitHub artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: kalyan-ai-video
-          path: output/final_video.mp4
+          name: kalyan-full-story-video
+          path: output/final_story_video.mp4
           if-no-files-found: error
           retention-days: 30
 
