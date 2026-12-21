@@ -1,39 +1,59 @@
 # Kalyan AI Video Generator
 
-A free-first workspace for planning and producing short AI videos using the open-source **Agnes Video Generator** workflow.
+A free-first workspace for creating short AI videos with the official, open-source **Agnes Video Generator** engine.
 
-> This repository is a starter workspace and prompt pack. It does not copy or redistribute the upstream Agnes application. Use the official Agnes web app or follow its upstream self-hosting instructions.
+## Start creating
 
-## What this workspace is for
+### Option 1 — No installation (fastest)
 
-- Text-to-video and image-to-video planning
-- Short-form story scenes and dialogue
-- Telugu/Tenglish/Hindi/English narration drafts
-- Prompt packs for **Kalyan – DARK FILES / ROOM 309**
-- Promotional video prompt packs for **SameBrain**
+Open the official Agnes web creator: https://video.lichuanyang.top/en/studio
 
-## Free-first workflow
+- No local installation or GPU required.
+- Create a free Agnes AI API key at https://platform.agnes-ai.com if the creator asks for one.
+- Keep the key private; never add it to GitHub or share it in screenshots.
 
-1. Open the Agnes Video Generator project: https://github.com/lcy362/agnes-video-generator
-2. Read its latest README and choose its official web edition or self-hosting route.
-3. The upstream README describes free Agnes AI models and requires an Agnes AI API key. Create/manage that key at https://platform.agnes-ai.com.
-4. Never paste your API key into a prompt, GitHub file, screenshot, or public issue. Keep it in a local environment variable or the official app's secure key field.
-5. Start with a short test clip before creating a full sequence. Shared free queues may be busy.
+### Option 2 — Run the engine from this repository
 
-## Upstream notes
+Requirements:
+- Node.js 18+
+- Python 3.10+
+- Internet connection for the first-time package/dependency setup
 
-- Upstream project: https://github.com/lcy362/agnes-video-generator
-- License stated by upstream: MIT
-- Upstream web edition: https://video.lichuanyang.top
-- The upstream README documents short clips, multi-shot story workflows, narration and subtitles. Model availability and limits can change; check the upstream README before each session.
-- The upstream README warns about a 9:16 rotation issue on some 2.5-series models. Test the chosen model and aspect ratio before producing a batch.
+1. Download or clone this repository.
+2. Open a terminal in the repository folder.
+3. Run `npm start` (or `bash scripts/start.sh`).
+4. Open the local address shown by Agnes, normally http://localhost:8765.
+5. Add your free Agnes AI API key in the Agnes Web UI's API key/settings panel.
 
-## Repository layout
+The launcher runs the official `free-short-video` npm package. It does not copy or modify the upstream engine source, so upstream fixes and releases remain independent.
 
-- `prompts/kalyan-dark-files.md` — horror-series prompt template
-- `prompts/samebrain-promo.md` — SameBrain promotional video template
-- `.env.example` — safe placeholder configuration; contains no real secrets
+## Project prompt packs
 
-## Important
+- `prompts/kalyan-dark-files.md` — Kalyan horror-series scene prompts
+- `prompts/samebrain-promo.md` — SameBrain promotional video prompts
 
-This repo is separate from all SameBrain application repositories. It does not change Firebase, Android source code, Play Store releases, or admin systems.
+Use the supplied reference photo for Kalyan when the video workflow supports image references. Keep his identity consistent; do not rename him Arjun.
+
+## Upstream engine
+
+- Source: https://github.com/lcy362/agnes-video-generator
+- Official online creator: https://video.lichuanyang.top/en/studio
+- Free API key: https://platform.agnes-ai.com
+- License: MIT (as stated by upstream)
+
+The upstream project documents text-to-video, image-to-video, multi-shot stories, narration and subtitles. Model limits and availability can change; check the upstream README.
+
+## Free usage notes
+
+- The app itself is open source and free.
+- Video generation requires an Agnes AI API key and depends on the provider's current free-model availability and queue capacity.
+- Free shared queues may be busy; generation is not guaranteed to be instant.
+- Do not choose optional paid third-party providers if you want to stay on the free workflow.
+
+## Safety and secrets
+
+Never commit real API keys, tokens, passwords, or personal credentials. Configure the key in the local Agnes UI or pass it as a local environment variable. The repository's `.gitignore` excludes `.env` files.
+
+## Repository separation
+
+This project is independent. It does not modify SameBrain User App, SameBrain Admin App, Firebase, Play Store, or their repositories.
